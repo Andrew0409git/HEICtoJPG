@@ -11,6 +11,8 @@
     <AssemblyName>HeicToJpg</AssemblyName>
     <RootNamespace>HeicToJpg</RootNamespace>
     <Version>1.0.0</Version>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
   </PropertyGroup>
 
   <ItemGroup>
