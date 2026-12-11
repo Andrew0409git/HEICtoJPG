@@ -32,7 +32,7 @@ if (-not $makensis) {
     if (Test-Path $fallback) { $makensis = $fallback }
     else { throw "makensis not found. Install NSIS and re-run (choco install nsis -y)." }
 }
-& $makensis /V2 installer\installer.nsi
+& $makensis /V2 /INPUTCHARSET UTF8 installer\installer.nsi
 if ($LASTEXITCODE -ne 0) { throw "NSIS failed" }
 if (-not (Test-Path work\Heic2Jpg-Setup.exe)) { throw "Installer not produced" }
 

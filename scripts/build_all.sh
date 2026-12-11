@@ -26,9 +26,9 @@ test -f "$PUB/app.manifest" || cp "$ROOT/src/Heic2Jpg.App/app.manifest" "$PUB/"
 echo "== 3/6 NSIS installer =="
 cd "$ROOT/installer"
 if [ -x "$NSIS_ROOT/usr/bin/makensis" ]; then
-  NSISDIR="$NSIS_ROOT/usr/share/nsis" "$NSIS_ROOT/usr/bin/makensis" -V2 installer.nsi
+  NSISDIR="$NSIS_ROOT/usr/share/nsis" "$NSIS_ROOT/usr/bin/makensis" -V2 /INPUTCHARSET UTF8 installer.nsi
 else
-  makensis -V2 installer.nsi   # обычная установка NSIS (Linux: apt install nsis)
+  makensis -V2 /INPUTCHARSET UTF8 installer.nsi   # обычная установка NSIS (Linux: apt install nsis)
 fi
 test -f "$ROOT/work/Heic2Jpg-Setup.exe"
 

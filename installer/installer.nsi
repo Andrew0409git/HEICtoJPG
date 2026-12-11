@@ -7,8 +7,6 @@
 ; ============================================================================
 !include "MUI2.nsh"
 !include "LogicLib.nsh"
-!pragma codepage "UTF-8"
-
 !define APP_NAME      "HEIC2JPG Converter"
 !define APP_EXE       "Heic2Jpg.exe"
 !define APP_VERSION   "1.1.0"

@@ -97,7 +97,7 @@ jobs:
           Copy-Item src\Heic2Jpg.App\app.manifest work\publish\
           $makensis = "C:\Program Files (x86)\NSIS\makensis.exe"
           if (-not (Test-Path $makensis)) { $makensis = "makensis" }
-          & $makensis /V2 installer\installer.nsi
+          & $makensis /V2 /INPUTCHARSET UTF8 installer\installer.nsi
           if (-not (Test-Path work\Heic2Jpg-Setup.exe)) { throw "installer was not produced" }
 
       - name: Package portable zip
