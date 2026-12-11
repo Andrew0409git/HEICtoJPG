@@ -1,5 +1,8 @@
 # HEIC2JPG Converter
 
+[![Build](https://github.com/Andrew0409git/HEICtoJPG/actions/workflows/build.yml/badge.svg)](https://github.com/Andrew0409git/HEICtoJPG/actions/workflows/build.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 Конвертер фотографий **HEIC/HEIF → JPG** для Windows 10/11. Лёгкое окно в стиле Fluent: перетащили файлы — нажали «Преобразовать» — получили JPG в подпапке `JPG` рядом с исходниками.
 
 [English version](README.en.md)
@@ -62,14 +65,24 @@
 
 Чтобы программа появилась в разделе **Releases** — с прямыми ссылками, доступными без входа в GitHub:
 
+**Способ 1 — прямо на сайте GitHub (проще всего):**
+
+1. Откройте вкладку **Actions** → в списке слева выберите **Build** → справа нажмите кнопку **Run workflow**.
+2. В поле номера версии впишите, например, `v1.0.0`, убедитесь, что выбрана ветка `main`, и нажмите зелёную кнопку **Run workflow**.
+3. Actions соберёт установщик и **сам создаст Release** `v1.0.0` с файлами `Heic2Jpg-Setup.exe` и `Heic2Jpg-portable.zip` — раздел **Releases** на странице репозитория. Ход сборки виден во вкладке Actions.
+4. Публичная ссылка на программу: `https://github.com/Andrew0409git/HEICtoJPG/releases`
+
+Номер версии каждый раз увеличивайте: v1.1.0, v1.2.0… Если релиз с таким номером уже существует — его файлы просто обновятся.
+
+**Способ 2 — через терминал (для тех, кому удобно):**
+
 1. Откройте в Windows терминал (PowerShell) в папке репозитория и выполните:
    ```powershell
    git tag v1.1.0
    git push origin v1.1.0
    ```
-   (В GitHub Desktop: **Repository → Open in Command Prompt**, затем те же две команды. Номер версии каждый раз увеличивайте: v1.2.0, v1.3.0…)
-2. Actions соберёт установщик и **сам создаст Release** `v1.1.0` с файлами `Heic2Jpg-Setup.exe` и `Heic2Jpg-portable.zip`. Ход сборки — во вкладке Actions.
-3. Публичная ссылка на программу: `https://github.com/Andrew0409git/HEICtoJPG/releases`
+   (В GitHub Desktop: **Repository → Open in Command Prompt**, затем те же две команды.)
+2. Actions соберёт установщик и **сам создаст Release** `v1.1.0` с файлами `Heic2Jpg-Setup.exe` и `Heic2Jpg-portable.zip`.
 
 ### Локальная сборка на Windows (по желанию)
 
