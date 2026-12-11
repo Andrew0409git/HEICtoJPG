@@ -70,12 +70,34 @@ public partial class MainWindow : Window
         RefreshCounts();
         // JPEG-кодек WPF подключаем к Core
         HeicConverter.JpegEncodeImpl = JpegCodec.Encode;
+        LanguageSelector.SelectedIndex = 0;
+        ApplyLanguage("ru");
     }
 
     public bool IsBusy => _busy;
 
     /// <summary>Запрос на отмену текущей конвертации (для пункта «Выход» в трее).</summary>
     public void CancelConversion() => _cts?.Cancel();
+
+    private string _language = "ru";
+    private string T(string ru, string en) => _language == "en" ? en : ru;
+    private void LanguageSelector_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (!IsLoaded || LanguageSelector.SelectedItem is not System.Windows.Controls.ComboBoxItem item) return;
+        ApplyLanguage(item.Tag?.ToString() == "en" ? "en" : "ru");
+    }
+    private void ApplyLanguage(string language)
+    {
+        _language = language;
+        LanguageLabel.Text = T("Язык", "Language");
+        SubtitleText.Text = T("Перетащите файлы сюда или выберите вручную. Результат: подпапка JPG рядом с файлами.", "Drop files here or select them manually. Output: a JPG subfolder next to the originals.");
+        DropTitleText.Text = T("Перетащите HEIC-файлы сюда", "Drop HEIC files here");
+        DropHintText.Text = T("или нажмите, чтобы выбрать", "or click to browse");
+        FileColumn.Header = T("Файл", "File"); SizeColumn.Header = T("Размер", "Size"); StatusColumn.Header = T("Статус", "Status");
+        ClearButton.Content = T("Очистить список", "Clear list"); AddButton.Content = T("Выбрать файлы", "Add files");
+        ConvertButton.Content = T("Преобразовать", "Convert"); CancelButton.Content = T("Отмена", "Cancel");
+        foreach (var row in _rows) row.StatusText = row.Status switch { ItemStatus.Waiting => T("Ожидание", "Waiting"), ItemStatus.Done => T("Готово", "Done"), ItemStatus.Failed => T("Ошибка", "Error"), ItemStatus.InProgress => T("Преобразование…", "Converting…"), ItemStatus.Cancelled => T("Отменено", "Cancelled"), _ => row.StatusText };
+    }
 
     // ---------- добавление файлов ----------
     private void AddFiles(string[] paths)
@@ -161,8 +183,8 @@ public partial class MainWindow : Window
     {
         var dlg = new Microsoft.Win32.OpenFileDialog
         {
-            Title = "Выберите HEIC-файлы",
-            Filter = "HEIC-изображения (*.heic;*.heif)|*.heic;*.heif|Все файлы (*.*)|*.*",
+            Title = T("Выберите HEIC-файлы", "Select HEIC files"),
+            Filter = T("HEIC-изображения (*.heic;*.heif)|*.heic;*.heif|Все файлы (*.*)|*.*", "HEIC images (*.heic;*.heif)|*.heic;*.heif|All files (*.*)|*.*"),
             Multiselect = true,
             CheckFileExists = true,
         };
@@ -190,7 +212,7 @@ public partial class MainWindow : Window
         var pending = _rows.Where(r => r.Status is ItemStatus.Waiting or ItemStatus.Failed).ToList();
         if (pending.Count == 0)
         {
-            MessageBox.Show(this, "Нет файлов для преобразования.", "HEIC → JPG",
+            MessageBox.Show(this, T("Нет файлов для преобразования.", "No files to convert."), "HEIC → JPG",
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
@@ -215,24 +237,24 @@ public partial class MainWindow : Window
             {
                 _cts.Token.ThrowIfCancellationRequested();
                 row.Status = ItemStatus.InProgress;
-                row.StatusText = "Преобразование…";
+                row.StatusText = T("Преобразование…", "Converting…");
                 try
                 {
                     await Task.Run(() => converter.ConvertOne(row.Item, _cts.Token), _cts.Token);
                     row.Status = ItemStatus.Done;
-                    row.StatusText = "Готово";
+                    row.StatusText = T("Готово", "Done");
                     done++;
                 }
                 catch (OperationCanceledException)
                 {
                     row.Status = ItemStatus.Cancelled;
-                    row.StatusText = "Отменено";
+                    row.StatusText = T("Отменено", "Cancelled");
                     throw;
                 }
                 catch (Exception ex)
                 {
                     row.Status = ItemStatus.Failed;
-                    row.StatusText = "Ошибка";
+                    row.StatusText = T("Ошибка", "Error");
                     row.Item.Error = ex.Message;
                     // Основной FAIL уже записан в ConvertOne; здесь — деталь UI-цикла.
                     Logger.Error($"Ошибка в UI-списке: \"{row.SourcePath}\"", ex);
@@ -262,8 +284,8 @@ public partial class MainWindow : Window
         // итог
         Activate(); // окно могло быть спрятано в трей
         string message = failed == 0
-            ? $"Готово: {done} из {pending.Count} файл(ов). Папка «JPG» рядом с исходниками."
-            : $"Готово: {done}, ошибок: {failed}. Подробности — в статусах списка.";
+            ? T($"Готово: {done} из {pending.Count} файлов. Папка «JPG» рядом с исходниками.", $"Done: {done} of {pending.Count} files. Output is in the JPG subfolder.")
+            : T($"Готово: {done}, ошибок: {failed}. Подробности — в статусах списка.", $"Done: {done}, errors: {failed}. See file statuses for details.");
         MessageBox.Show(this, message, "HEIC → JPG", MessageBoxButton.OK,
             failed == 0 ? MessageBoxImage.Information : MessageBoxImage.Warning);
 
