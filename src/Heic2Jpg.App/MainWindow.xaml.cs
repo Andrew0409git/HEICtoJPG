@@ -163,6 +163,7 @@ public partial class MainWindow : Window
     private void Window_Drop(object sender, DragEventArgs e)
     {
         DropZone.Tag = null;
+        e.Handled = true;
         if (e.Data.GetData(DataFormats.FileDrop) is string[] paths)
         {
             AddFiles(paths);

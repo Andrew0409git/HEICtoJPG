@@ -56,6 +56,22 @@ Var LogFailed
 
 LangString LaunchApp ${LANG_RUSSIAN} "Запустить приложение"
 LangString LaunchApp ${LANG_ENGLISH} "Launch application"
+LangString InstallDirNotWritable ${LANG_RUSSIAN} "В выбранную папку нельзя записать файлы:$\r$\n$INSTDIR$\r$\nВыберите папку, доступную для записи, например папку в профиле пользователя."
+LangString InstallDirNotWritable ${LANG_ENGLISH} "The selected folder is not writable:$\r$\n$INSTDIR$\r$\nChoose a folder you can write to, such as one in your user profile."
+
+Function .onVerifyInstDir
+  ClearErrors
+  CreateDirectory "$INSTDIR"
+  IfErrors install_dir_not_writable
+  GetTempFileName $0 "$INSTDIR"
+  IfErrors install_dir_not_writable
+  Delete "$0"
+  Return
+
+install_dir_not_writable:
+  MessageBox MB_OK|MB_ICONEXCLAMATION "$(InstallDirNotWritable)"
+  Abort
+FunctionEnd
 
 ; ---- секция установки ----
 Section "Install"

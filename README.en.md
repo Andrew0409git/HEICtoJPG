@@ -21,7 +21,7 @@ A **HEIC/HEIF → JPG** photo converter for Windows 10/11. A light Fluent-style 
 ## Installation
 
 1. Download `Heic2Jpg-Setup.exe` from the [Releases](../../releases) page.
-2. Run the installer. On the second page you can **change the installation folder** (default: `C:\Users\<name>\AppData\Local\Programs\Heic2Jpg`).
+2. Run the installer. On the second page you can **change the installation folder** (default: `C:\Users\<name>\AppData\Local\Programs\Heic2Jpg`). The folder must be writable; if it is not, the installer explains why and lets you choose another location.
 3. Shortcuts are created on the **Desktop** and in the **Start menu** automatically.
 4. Press "Run" at the end — or use the shortcut later.
 

@@ -105,6 +105,7 @@
 
         <!-- Пустая зона перетаскивания -->
         <Border x:Name="DropZone" Grid.Row="1" Margin="20,16,20,12" AllowDrop="True"
+                DragOver="Window_DragOver" DragLeave="Window_DragLeave" Drop="Window_Drop"
                 CornerRadius="10" BorderThickness="1.5"
                 MouseLeftButtonUp="DropZone_Click" Cursor="Hand">
             <Border.Style>
@@ -131,6 +132,7 @@
 
         <!-- Список файлов -->
         <Border x:Name="ListArea" Grid.Row="1" Margin="20,16,20,12" AllowDrop="True"
+                DragOver="Window_DragOver" DragLeave="Window_DragLeave" Drop="Window_Drop"
                 Background="#FFFFFF" CornerRadius="10"
                 BorderBrush="#E0E0E0" BorderThickness="1.5"
                 Visibility="Collapsed">
