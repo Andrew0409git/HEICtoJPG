@@ -7,6 +7,7 @@
 ; ============================================================================
 !include "MUI2.nsh"
 !include "LogicLib.nsh"
+!pragma codepage 65001
 
 !define APP_NAME      "HEIC2JPG Converter"
 !define APP_EXE       "Heic2Jpg.exe"
@@ -41,7 +42,7 @@ Var LogFailed
 !define MUI_ICON   "..\src\Heic2Jpg.App\app.ico"
 !define MUI_UNICON "..\src\Heic2Jpg.App\app.ico"
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${APP_EXE}"
-!define MUI_FINISHPAGE_RUN_TEXT "Запустить HEIC2JPG Converter"
+!define MUI_FINISHPAGE_RUN_TEXT "$(LaunchApp)"
 
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
@@ -52,6 +53,9 @@ Var LogFailed
 ; Русский — язык по умолчанию; если ОС английская, установщик покажет English
 !insertmacro MUI_LANGUAGE "Russian"
 !insertmacro MUI_LANGUAGE "English"
+
+LangString LaunchApp ${LANG_RUSSIAN} "Запустить приложение"
+LangString LaunchApp ${LANG_ENGLISH} "Launch application"
 
 ; ---- секция установки ----
 Section "Install"
