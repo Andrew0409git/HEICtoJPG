@@ -1,0 +1,19 @@
+<Application x:Class="Heic2Jpg.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             ShutdownMode="OnExplicitShutdown"
+             DispatcherUnhandledException="App_DispatcherUnhandledException">
+    <Application.Resources>
+        <SolidColorBrush x:Key="WindowBrush" Color="#FAFAFA"/>
+        <SolidColorBrush x:Key="CardBrush" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="AccentBrush" Color="#0067C0"/>
+        <SolidColorBrush x:Key="AccentBrushMouseOver" Color="#1975C5"/>
+        <SolidColorBrush x:Key="AccentBrushPressed" Color="#005BA1"/>
+        <SolidColorBrush x:Key="TextBrush" Color="#1A1A1A"/>
+        <SolidColorBrush x:Key="SecondaryTextBrush" Color="#5F5F5F"/>
+        <SolidColorBrush x:Key="BorderBrush" Color="#E5E5E5"/>
+        <SolidColorBrush x:Key="SuccessBrush" Color="#0F7B0F"/>
+        <SolidColorBrush x:Key="ErrorBrush" Color="#D13438"/>
+        <!-- Шрифт: системный Segoe UI Variable / Segoe UI подхватится автоматически -->
+    </Application.Resources>
+</Application>
