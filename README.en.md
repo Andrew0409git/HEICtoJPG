@@ -1,5 +1,8 @@
 # HEIC2JPG Converter
 
+[![Build](https://github.com/Andrew0409git/HEICtoJPG/actions/workflows/build.yml/badge.svg)](https://github.com/Andrew0409git/HEICtoJPG/actions/workflows/build.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 A **HEIC/HEIF → JPG** photo converter for Windows 10/11. A light Fluent-style window: drop your files, press "Convert", find the JPGs in a `JPG` subfolder next to the originals.
 
 [Русская версия](README.md)
@@ -62,14 +65,24 @@ Nothing to install on your computer: GitHub sets up .NET 10 and NSIS itself.
 
 To make the app appear under **Releases** with direct public links:
 
+**Option 1 — right on the GitHub website (easiest):**
+
+1. Open the **Actions** tab → pick **Build** in the left list → click the **Run workflow** button on the right.
+2. Enter a version number in the field, e.g. `v1.0.0`, make sure the `main` branch is selected, and click the green **Run workflow** button.
+3. Actions builds the installer and **creates the Release** `v1.0.0` automatically with `Heic2Jpg-Setup.exe` and `Heic2Jpg-portable.zip` — see the **Releases** section of the repository. Build progress is visible in the Actions tab.
+4. Public link to share: `https://github.com/Andrew0409git/HEICtoJPG/releases`
+
+Bump the version each time: v1.1.0, v1.2.0… If a release with that number already exists, its files are simply updated.
+
+**Option 2 — via the terminal (for those who prefer it):**
+
 1. Open a terminal (PowerShell) in the repository folder and run:
    ```powershell
    git tag v1.1.0
    git push origin v1.1.0
    ```
-   (In GitHub Desktop: **Repository → Open in Command Prompt**, then the same two commands. Bump the version each time: v1.2.0, v1.3.0…)
+   (In GitHub Desktop: **Repository → Open in Command Prompt**, then the same two commands.)
 2. Actions builds the installer and **creates the Release** `v1.1.0` automatically with `Heic2Jpg-Setup.exe` and `Heic2Jpg-portable.zip`.
-3. Public link to share: `https://github.com/Andrew0409git/HEICtoJPG/releases`
 
 ### Local build on Windows (optional)
 
