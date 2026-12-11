@@ -4,6 +4,9 @@ name: Build
 # Сборка Windows-приложения из исходников на GitHub Actions.
 #   push в main / PR  → тесты + сборка установщика (артефакты во вкладке Actions)
 #   тег v* (v1.0.0)   → то же + автоматический Release с установщиком и portable
+#   ручной запуск     → вкладка Actions → Build → Run workflow:
+#                       поле «тег релиза» пустое = просто сборка;
+#                       с тегом (например v1.0.0) = сборка + публикация Release
 # Локальная проверка без GitHub: scripts/build_all.sh (Linux) — тот же конвейер.
 # ============================================================================
 on:
@@ -13,6 +16,11 @@ on:
   pull_request:
     branches: [ main ]
   workflow_dispatch:          # ручной запуск из вкладки Actions
+    inputs:
+      release_tag:
+        description: 'Номер версии для релиза, например v1.0.0 (пусто = без релиза)'
+        required: false
+        default: ''
 
 env:
   DOTNET_VERSION: '10.0.x'
@@ -28,10 +36,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v5
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
@@ -42,11 +50,11 @@ jobs:
           mkdir -p test-results &&
           dotnet test src/Heic2Jpg.Core.Tests/Heic2Jpg.Core.Tests.csproj
           -c ${{ env.CONFIGURATION }}
-          --logger "trx;LogFileName=test-results.trx" --results-path test-results
+          --logger "trx;LogFileName=test-results.trx" --results-directory test-results
 
       - name: Upload test results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: test-results
           path: test-results/
@@ -57,10 +65,10 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v5
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
@@ -94,13 +102,13 @@ jobs:
         run: Compress-Archive -Path publish\Heic2Jpg.exe -DestinationPath Heic2Jpg-portable.zip
 
       - name: Upload installer artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: Heic2Jpg-Setup
           path: work/Heic2Jpg-Setup.exe
 
       - name: Upload portable artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: Heic2Jpg-portable
           path: Heic2Jpg-portable.zip
@@ -125,3 +133,38 @@ jobs:
               --title "HEIC2JPG Converter $tag" `
               --notes $notes
           }
+
+  # Ручной релиз из вкладки Actions: Run workflow с заполненным номером версии.
+  # Дожидается сборки установщика (build-windows выше) и публикует его в Releases.
+  release:
+    name: Publish release
+    if: github.event_name == 'workflow_dispatch' && inputs.release_tag != ''
+    needs: build-windows
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v6
+        with:
+          pattern: 'Heic2Jpg-*'
+          path: dist
+
+      - name: Create release with installer and portable
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${{ inputs.release_tag }}"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Релиз $tag уже существует — обновляю файлы"
+            gh release upload "$tag" \
+              "dist/Heic2Jpg-Setup/Heic2Jpg-Setup.exe" \
+              "dist/Heic2Jpg-portable/Heic2Jpg-portable.zip" \
+              --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$tag" \
+              "dist/Heic2Jpg-Setup/Heic2Jpg-Setup.exe" \
+              "dist/Heic2Jpg-portable/Heic2Jpg-portable.zip" \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --title "HEIC2JPG Converter $tag" \
+              --notes "Конвертер HEIC -> JPG для Windows 10/11. Установщик (NSIS) и портативная версия. | HEIC -> JPG converter for Windows 10/11. Installer (NSIS) and portable build. Инструкция / Instructions: см. README.md"
+          fi
