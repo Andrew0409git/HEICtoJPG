@@ -205,7 +205,7 @@ public class ConversionEngineTests
             string target = Path.Combine(dir, "JPG", "photo.jpg");
             Assert.True(File.Exists(target), "JPG не создан");
             byte[] head = new byte[2];
-            using (var fs = File.OpenRead(target)) fs.Read(head);
+            using (var fs = File.OpenRead(target)) fs.ReadExactly(head);
             Assert.Equal(0xFF, head[0]);
             Assert.Equal(0xD8, head[1]);
         }
