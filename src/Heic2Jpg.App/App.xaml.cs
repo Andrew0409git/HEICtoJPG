@@ -12,12 +12,20 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+
+        // Глобальные обработчики ошиб: всё падает в error.log рядом с exe.
+        DispatcherUnhandledException += App_DispatcherUnhandledException;
+        AppDomain.CurrentDomain.UnhandledException += CurrentDomain_UnhandledException;
+        System.Threading.Tasks.TaskScheduler.UnobservedTaskException +=
+            TaskScheduler_UnobservedTaskException;
+
         var parser = new CommandLineParser(Environment.GetCommandLineArgs());
 
         // 1) Режим ПКМ «Преобразовать в JPG»: тихая конвертация без окна.
         //    Поддерживаем и поддерживаем ПКМ-кнопку с путём к этому exe.
         if (parser.Mode == LaunchMode.SilentConvert && parser.FileList.Count > 0)
         {
+            Logger.LogStartup("silent --convert");
             ContextMenuRegistration.Register(Environment.ProcessPath
                 ?? Environment.GetCommandLineArgs()[0]);
 
@@ -55,6 +63,7 @@ public partial class App : Application
         }
 
         // 3) Первый экземпляр: окно + трей + ПКМ-кнопка.
+        Logger.LogStartup("ui");
         ContextMenuRegistration.Register(Environment.ProcessPath
             ?? Environment.GetCommandLineArgs()[0]);
         var window = new MainWindow();
@@ -68,8 +77,29 @@ public partial class App : Application
     private void App_DispatcherUnhandledException(object sender,
         System.Windows.Threading.DispatcherUnhandledExceptionEventArgs e)
     {
+        Logger.Error("Необработанная ошибка UI-потока", e.Exception);
         MessageBox.Show(e.Exception.Message, "HEIC → JPG — ошибка",
             MessageBoxButton.OK, MessageBoxImage.Error);
         e.Handled = true;
+    }
+
+    private void CurrentDomain_UnhandledException(object sender,
+        UnhandledExceptionEventArgs e)
+    {
+        // Фоновый/не-UI поток упал. Пишем и падаем дальше — приложение
+        // всё равно завершится; запись должна случиться до смерти процесса.
+        if (e.ExceptionObject is Exception ex)
+            Logger.Error("Необработанная ошибка (не-UI поток)", ex);
+        else
+            Logger.Error("Необработанная ошибка (не-UI поток): " + e.ExceptionObject);
+    }
+
+    private void TaskScheduler_UnobservedTaskException(object? sender,
+        System.Threading.Tasks.UnobservedTaskExceptionEventArgs e)
+    {
+        // Задача-«сирота»: исключение никто не наблюдал — фиксируем и
+        // отмечаем наблюдённым, чтобы не ронять процесс.
+        Logger.Error("Необработанная ошибка фоновой задачи", e.Exception);
+        e.SetObserved();
     }
 }

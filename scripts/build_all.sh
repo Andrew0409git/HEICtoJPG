@@ -1,43 +1,50 @@
 #!/bin/bash
-# Полная сборка поставки Heic2Jpg: publish → MSI → portable zip → src zip → download/
+# Полная локальная сборка поставки Heic2Jpg (Linux/macOS, кросс-компиляция в Windows):
+#   tests → publish → NSIS-установщик → portable zip → src zip → download/Heic2Jpg/
+# На GitHub тот же конвейент описан в .github/workflows/build.yml.
+# Скрипт портабельный: использует только пути относительно самого себя.
 set -e
-source /home/z/my-project/scripts/env.sh
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+source "$ROOT/scripts/env.sh"
+PUB="$ROOT/work/publish"
+OUT="$ROOT/download/Heic2Jpg"
+NSIS_ROOT="$ROOT/work/nsis-root"   # локальная копия NSIS для песочницы; на Windows не нужна
 
-ROOT=/home/z/my-project
-PUB=$ROOT/work/publish
-MSI=$ROOT/work/Heic2Jpg-Setup.msi
-OUT=$ROOT/download/Heic2Jpg
-export LD_LIBRARY_PATH=$ROOT/work/msitools/root/usr/lib/x86_64-linux-gnu
-MBIN=$ROOT/work/msitools/root/usr/bin
+echo "== 1/6 tests =="
+cd "$ROOT/src/Heic2Jpg.Core.Tests"
+dotnet test -c Release | tail -2
 
-echo "== 1/5 dotnet publish =="
-cd $ROOT/src/Heic2Jpg.App
+echo "== 2/6 dotnet publish (win-x64 self-contained single-file) =="
+cd "$ROOT/src/Heic2Jpg.App"
 dotnet publish -c Release -r win-x64 --self-contained true \
   -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true \
   -p:EnableCompressionInSingleFile=true -p:DebugType=none \
-  -o $PUB | grep -E "error|warn HE" || true
-test -f $PUB/Heic2Jpg.exe
+  -o "$PUB" | grep -E "error|warn HE" || true
+test -f "$PUB/Heic2Jpg.exe"
+test -f "$PUB/app.manifest" || cp "$ROOT/src/Heic2Jpg.App/app.manifest" "$PUB/"
 
-echo "== 2/5 MSI (wixl) =="
-cd $ROOT/installer
-$MBIN/wixl installer-wixl.wxs -o $MSI
-$MBIN/msibuild $MSI -s "Installation Database" "Heic2Jpg Project" "Intel;1049"
+echo "== 3/6 NSIS installer =="
+cd "$ROOT/installer"
+if [ -x "$NSIS_ROOT/usr/bin/makensis" ]; then
+  NSISDIR="$NSIS_ROOT/usr/share/nsis" "$NSIS_ROOT/usr/bin/makensis" -V2 installer.nsi
+else
+  makensis -V2 installer.nsi   # обычная установка NSIS (Linux: apt install nsis)
+fi
+test -f "$ROOT/work/Heic2Jpg-Setup.exe"
 
-echo "== 3/5 verify MSI payload =="
-VRF=$(mktemp -d)
-$MBIN/msiextract -C $VRF $MSI >/dev/null
-cmp $VRF/Programs/Heic2Jpg/Heic2Jpg.exe $PUB/Heic2Jpg.exe
-rm -rf $VRF
-echo "payload OK"
+echo "== 4/6 sanity: exe is a Windows PE =="
+head -c 2 "$PUB/Heic2Jpg.exe" | od -An -tx1 | grep -q "4d 5a" && echo "MZ header OK"
 
-echo "== 4/5 zips =="
-mkdir -p $OUT
-cp $MSI $OUT/Heic2Jpg-Setup.msi
-rm -f $OUT/Heic2Jpg-portable.zip
-(cd $PUB && zip -q -9 $OUT/Heic2Jpg-portable.zip Heic2Jpg.exe app.manifest)
-rm -f $OUT/Heic2Jpg-src.zip
-rm -rf $ROOT/src/*/bin $ROOT/src/*/obj
-(cd $ROOT && zip -q -r -9 $OUT/Heic2Jpg-src.zip src/ installer/ scripts/ assets/app.ico -x "*/bin/*" "*/obj/*")
+echo "== 5/6 zips =="
+mkdir -p "$OUT"
+cp "$ROOT/work/Heic2Jpg-Setup.exe" "$OUT/Heic2Jpg-Setup.exe"
+rm -f "$OUT/Heic2Jpg-portable.zip"
+(cd "$PUB" && zip -q -9 "$OUT/Heic2Jpg-portable.zip" Heic2Jpg.exe app.manifest)
+rm -f "$OUT/Heic2Jpg-src.zip"
+rm -rf "$ROOT"/src/*/bin "$ROOT"/src/*/obj
+(cd "$ROOT" && zip -q -r -9 "$OUT/Heic2Jpg-src.zip" \
+   src/ installer/ scripts/ fixtures/ assets/ .github/ README.md README.en.md LICENSE \
+   -x "*/bin/*" "*/obj/*")
 
-echo "== 5/5 result =="
-ls -la $OUT
+echo "== 6/6 result =="
+ls -la "$OUT"

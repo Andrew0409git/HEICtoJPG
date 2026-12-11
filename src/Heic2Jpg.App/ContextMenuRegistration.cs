@@ -31,9 +31,10 @@ public static class ContextMenuRegistration
                 cmd.SetValue(null, $"\"{exePath}\" --convert \"%1\"");
             }
         }
-        catch
+        catch (Exception ex)
         {
             // без права записи в реестр приложение всё равно работает
+            Logger.Warn("Не удалось зарегистрировать пункт ПКМ (продолжаем без него): " + ex.Message);
         }
     }
 }

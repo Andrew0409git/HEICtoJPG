@@ -1,0 +1,30 @@
+# Сборочные артефакты
+bin/
+obj/
+publish/
+work/
+download/
+
+# .NET SDK/кэши (для кросс-сборки на Linux — ставится dotnet-install.sh)
+.dotnet/
+.dotnet_home/
+.nuget/
+
+# IDE / OS
+.vs/
+.idea/
+*.user
+.DS_Store
+
+# Журналы
+*.log
+
+# Прочее из песочницы, не относящееся к проекту
+skills/
+node_modules/
+db/
+upload/
+.env
+core
+*.core
+dotnet-install.sh

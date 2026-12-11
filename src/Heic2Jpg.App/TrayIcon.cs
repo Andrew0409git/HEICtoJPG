@@ -35,11 +35,12 @@ public static class TrayIcon
             _icon.TrayMouseDoubleClick += (_, _) => ShowWindow(window);
             _available = true;
         }
-        catch
+        catch (Exception ex)
         {
             // без иконки трея прятать окно нельзя — окно останется закрываемым крестиком
             _icon = null;
             _available = false;
+            Logger.Error("Не удалось создать иконку трея (продолжаем без трея)", ex);
         }
     }
 

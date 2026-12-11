@@ -8,7 +8,7 @@ import pillow_heif
 
 pillow_heif.register_heif_opener()
 
-FIX = '/home/z/my-project/fixtures'
+FIX = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'fixtures')
 os.makedirs(FIX, exist_ok=True)
 
 W, H = 320, 240

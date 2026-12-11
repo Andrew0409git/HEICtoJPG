@@ -19,6 +19,7 @@ public sealed class SilentWorker
     public int Run()
     {
         HeicConverter.JpegEncodeImpl = JpegCodec.Encode;
+        Logger.LogStartup("silent --convert");
 
         int ok = 0, fail = 0;
         // Требования пользователя: качество 90, подпапка JPG, оригиналы удалять (в Корзину)
@@ -28,11 +29,12 @@ public sealed class SilentWorker
             SubfolderName = "JPG",
             DeleteSource = true,
         });
+        Logger.Info($"тихий режим: файлов { _files.Count }: {string.Join(" | ", _files)}");
         foreach (string raw in _files)
         {
             string path = raw;
-            if (!File.Exists(path)) { fail++; continue; }
-            if (!HeicConverter.IsSupported(path)) { fail++; continue; }
+            if (!File.Exists(path)) { fail++; Logger.Warn($"файл не найден: \"{path}\""); continue; }
+            if (!HeicConverter.IsSupported(path)) { fail++; Logger.Warn($"не HEIC: \"{path}\""); continue; }
             try
             {
                 var item = new ConversionItem(Path.GetFullPath(path),
@@ -45,6 +47,7 @@ public sealed class SilentWorker
                 fail++;
             }
         }
+        Logger.Info($"тихий режим завершён: OK {ok}, ошибок {fail}");
         return fail == 0 ? 0 : (ok > 0 ? 2 : 1);
     }
 }

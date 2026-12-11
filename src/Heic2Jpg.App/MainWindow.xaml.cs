@@ -234,6 +234,8 @@ public partial class MainWindow : Window
                     row.Status = ItemStatus.Failed;
                     row.StatusText = "Ошибка";
                     row.Item.Error = ex.Message;
+                    // Основной FAIL уже записан в ConvertOne; здесь — деталь UI-цикла.
+                    Logger.Error($"Ошибка в UI-списке: \"{row.SourcePath}\"", ex);
                     failed++;
                 }
                 Progress.Value = (done + failed) * 100.0 / pending.Count;

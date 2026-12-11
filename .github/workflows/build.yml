@@ -1,0 +1,127 @@
+name: Build
+
+# ============================================================================
+# Сборка Windows-приложения из исходников на GitHub Actions.
+#   push в main / PR  → тесты + сборка установщика (артефакты во вкладке Actions)
+#   тег v* (v1.0.0)   → то же + автоматический Release с установщиком и portable
+# Локальная проверка без GitHub: scripts/build_all.sh (Linux) — тот же конвейер.
+# ============================================================================
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:          # ручной запуск из вкладки Actions
+
+env:
+  DOTNET_VERSION: '10.0.x'
+  CONFIGURATION: Release
+
+# gh release create из воркфлоу требует права на запись в содержимое репо
+permissions:
+  contents: write
+
+jobs:
+  test:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      # Тесты гоняются на Linux: libheif здесь нативная, EXIF-парсер,
+      # планирование путей, логгер — вся логика без WPF.
+      - name: Build & run tests
+        run: >
+          mkdir -p test-results &&
+          dotnet test src/Heic2Jpg.Core.Tests/Heic2Jpg.Core.Tests.csproj
+          -c ${{ env.CONFIGURATION }}
+          --logger "trx;LogFileName=test-results.trx" --results-path test-results
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: test-results/
+
+  build-windows:
+    name: Windows build (installer + portable)
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      # Однофайловый self-contained exe (все зависимости внутри, ~75 МБ)
+      - name: Publish win-x64 self-contained single-file
+        run: >
+          dotnet publish src/Heic2Jpg.App/Heic2Jpg.App.csproj
+          -c ${{ env.CONFIGURATION }} -r win-x64 --self-contained true
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true -p:DebugType=none
+          -o publish
+
+      - name: Install NSIS
+        shell: pwsh
+        run: choco install nsis -y --no-progress
+
+      # installer.nsi ждёт файлы в <репо>\work\publish\ (как и локальная сборка)
+      - name: Stage files & compile installer
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path work\publish | Out-Null
+          Copy-Item publish\Heic2Jpg.exe work\publish\
+          Copy-Item src\Heic2Jpg.App\app.manifest work\publish\
+          $makensis = "C:\Program Files (x86)\NSIS\makensis.exe"
+          if (-not (Test-Path $makensis)) { $makensis = "makensis" }
+          & $makensis /V2 installer\installer.nsi
+          if (-not (Test-Path work\Heic2Jpg-Setup.exe)) { throw "installer was not produced" }
+
+      - name: Package portable zip
+        shell: pwsh
+        run: Compress-Archive -Path publish\Heic2Jpg.exe -DestinationPath Heic2Jpg-portable.zip
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Heic2Jpg-Setup
+          path: work/Heic2Jpg-Setup.exe
+
+      - name: Upload portable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Heic2Jpg-portable
+          path: Heic2Jpg-portable.zip
+
+      # Релиз создаётся только при пуше тега вида v1.0.0.
+      # Если релиз с таким тегом уже существует — файлы обновляются (clobber).
+      - name: Create or update GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $notes = "Конвертер HEIC -> JPG для Windows 10/11. Установщик (NSIS) и портативная версия. | HEIC -> JPG converter for Windows 10/11. Installer (NSIS) and portable build. Инструкция / Instructions: см. README.md"
+          gh release view $tag 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag work/Heic2Jpg-Setup.exe Heic2Jpg-portable.zip --clobber
+          } else {
+            gh release create $tag `
+              work/Heic2Jpg-Setup.exe `
+              Heic2Jpg-portable.zip `
+              --title "HEIC2JPG Converter $tag" `
+              --notes $notes
+          }

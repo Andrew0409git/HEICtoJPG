@@ -149,7 +149,8 @@ public class PathPlanningTests
 
 public class ConversionEngineTests
 {
-    private const string Fixtures = "/home/z/my-project/fixtures";
+    private static string Fixtures { get; } = Path.GetFullPath(Path.Combine(
+        AppContext.BaseDirectory, "..", "..", "..", "..", "..", "fixtures"));
 
     [Fact]
     public void DecodeReturnsRgbAndAppliesOrientation()
@@ -241,6 +242,81 @@ public class ConversionEngineTests
         {
             NativeRecycleBin.RecycleImpl = null;
             HeicConverter.JpegEncodeImpl = null!;
+            Directory.Delete(dir, recursive: true);
+        }
+    }
+}
+
+public class LoggerTests
+{
+    private static string NewDir() =>
+        Path.Combine(Path.GetTempPath(), "h2j_tests", Guid.NewGuid().ToString("N"));
+
+    [Fact]
+    public void WritesLogIntoConfiguredDirectory()
+    {
+        string dir = NewDir();
+        try
+        {
+            Logger.LogDirectoryOverride = dir;
+            Logger.ResetPathCache();
+            Logger.Info("тест-сообщение 123");
+            string log = Path.Combine(dir, "error.log");
+            Assert.True(File.Exists(log), "error.log не создан");
+            string text = File.ReadAllText(log);
+            Assert.Contains("[INFO ]", text);
+            Assert.Contains("тест-сообщение 123", text);
+            Assert.StartsWith("20", text.TrimStart()); // метка времени yyyy-…
+        }
+        finally
+        {
+            Logger.LogDirectoryOverride = null;
+            Logger.ResetPathCache();
+            Directory.Delete(dir, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void ErrorLogsExceptionTypeMessageAndStack()
+    {
+        string dir = NewDir();
+        try
+        {
+            Logger.LogDirectoryOverride = dir;
+            Logger.ResetPathCache();
+            Logger.Error("падение", new InvalidDataException("битый файл"));
+            string text = File.ReadAllText(Path.Combine(dir, "error.log"));
+            Assert.Contains("[ERROR]", text);
+            Assert.Contains("InvalidDataException", text);
+            Assert.Contains("битый файл", text);
+        }
+        finally
+        {
+            Logger.LogDirectoryOverride = null;
+            Logger.ResetPathCache();
+            Directory.Delete(dir, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void TwoLinesInSequenceAppendToSameFile()
+    {
+        string dir = NewDir();
+        try
+        {
+            Logger.LogDirectoryOverride = dir;
+            Logger.ResetPathCache();
+            Logger.Info("первая");
+            Logger.Info("вторая");
+            string[] lines = File.ReadAllLines(Path.Combine(dir, "error.log"));
+            Assert.True(lines.Length >= 2, "строк меньше 2");
+            Assert.Contains("первая", lines[0]);
+            Assert.Contains("вторая", lines[^1]);
+        }
+        finally
+        {
+            Logger.LogDirectoryOverride = null;
+            Logger.ResetPathCache();
             Directory.Delete(dir, recursive: true);
         }
     }

@@ -1,6 +1,0 @@
-<Project Sdk="WixToolset.Sdk/6.0.2">
-  <PropertyGroup>
-    <OutputName>Heic2Jpg-Setup</OutputName>
-    <DefineConstants>BuildDir=/home/z/my-project/work/publish</DefineConstants>
-  </PropertyGroup>
-</Project>

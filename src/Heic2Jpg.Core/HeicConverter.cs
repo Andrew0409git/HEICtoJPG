@@ -140,30 +140,41 @@ public sealed class HeicConverter
         string target = item.TargetPath;
         string? dir = Path.GetDirectoryName(target);
         if (dir == null) throw new InvalidOperationException("Не удалось определить целевую папку.");
-        Directory.CreateDirectory(dir);
 
-        var (w, h, rgb) = Decode(source, ct);
-
-        // Атомарная запись: временный файл + rename, чтобы не остауться с битым JPG
-        // при сбое в середине записи (аналогично безопасному сохранению WPF).
-        string tmp = target + ".tmp";
+        var sw = System.Diagnostics.Stopwatch.StartNew();
         try
         {
-            using (var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None))
-            {
-                JpegEncodeImpl(fs, w, h, rgb, _options.Quality);
-            }
-            File.Move(tmp, target, overwrite: true);
-        }
-        finally
-        {
-            try { if (File.Exists(tmp)) File.Delete(tmp); } catch { /* очистка best-effort */ }
-        }
+            Directory.CreateDirectory(dir);
 
-        if (_options.DeleteSource)
-        {
-            NativeRecycleBin.SendToRecycleBin(source);
+            var (w, h, rgb) = Decode(source, ct);
+
+            // Атомарная запись: временный файл + rename, чтобы не оставаться с битым JPG
+            // при сбое в середине записи (аналогично безопасному сохранению WPF).
+            string tmp = target + ".tmp";
+            try
+            {
+                using (var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None))
+                {
+                    JpegEncodeImpl(fs, w, h, rgb, _options.Quality);
+                }
+                File.Move(tmp, target, overwrite: true);
+            }
+            finally
+            {
+                try { if (File.Exists(tmp)) File.Delete(tmp); } catch { /* очистка best-effort */ }
+            }
+
+            if (_options.DeleteSource)
+            {
+                NativeRecycleBin.SendToRecycleBin(source);
+            }
+            Logger.Info($"OK: \"{source}\" -> \"{target}\" ({w}x{h}, {rgb.Length / 1024} КБ вход, {sw.ElapsedMilliseconds} мс)");
+            return item;
         }
-        return item;
+        catch (Exception ex)
+        {
+            Logger.Error($"FAIL: \"{source}\"", ex);
+            throw;
+        }
     }
 }
