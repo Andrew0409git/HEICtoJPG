@@ -1,0 +1,49 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <!-- Per-user MSI: %LocalAppData%\Programs\Heic2Jpg, без UAC, ПКМ-кнопка в HKCU -->
+  <Package Name="HEIC → JPG"
+           Manufacturer="Heic2Jpg"
+           Version="1.0.0"
+           UpgradeCode="7A1F1B65-3B33-4A25-9EF7-4C2D1A8F0D42"
+           Scope="perUser"
+           Compressed="yes"
+           InstallerVersion="200"
+           Language="1049">
+    <SummaryInformation Description="Конвертер HEIC → JPG для Windows 10/11" />
+
+    <MajorUpgrade DowngradeErrorMessage="Более новая версия уже установлена." />
+
+    <Icon Id="AppIco" SourceFile="/home/z/my-project/assets/app.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIco" />
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsSubdir" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="Heic2Jpg">
+          <Component Id="MainExe" Guid="9D2E7F3A-5C18-4F5E-9C7B-6E1A2D3B4C5D">
+            <File Id="Heic2JpgExe" Source="/home/z/my-project/work/publish/Heic2Jpg.exe" KeyPath="yes" />
+            <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder"
+                      Name="HEIC → JPG" Advertise="yes"
+                      WorkingDirectory="INSTALLFOLDER" />
+          <!-- ПКМ «Преобразовать в JPG» для .heic -->
+          <RegistryValue Root="HKCU"
+                         Key="Software\Classes\SystemFileAssociations\.heic\shell\ConvertToJpg"
+                         Name="Icon" Type="string"
+                         Value="&quot;[INSTALLFOLDER]Heic2Jpg.exe&quot;" />
+          <RegistryValue Root="HKCU"
+                         Key="Software\Classes\SystemFileAssociations\.heic\shell\ConvertToJpg\command"
+                         Type="string"
+                         Value="&quot;[INSTALLFOLDER]Heic2Jpg.exe&quot; --convert &quot;%1&quot;" />
+          <!-- ПКМ «Преобразовать в JPG» для .heif -->
+          <RegistryValue Root="HKCU"
+                         Key="Software\Classes\SystemFileAssociations\.heif\shell\ConvertToJpg"
+                         Name="Icon" Type="string"
+                         Value="&quot;[INSTALLFOLDER]Heic2Jpg.exe&quot;" />
+          <RegistryValue Root="HKCU"
+                         Key="Software\Classes\SystemFileAssociations\.heif\shell\ConvertToJpg\command"
+                         Type="string"
+                         Value="&quot;[INSTALLFOLDER]Heic2Jpg.exe&quot; --convert &quot;%1&quot;" />
+        </Component>
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+  </Package>
+</Wix>
