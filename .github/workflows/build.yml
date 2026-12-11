@@ -33,7 +33,9 @@ permissions:
 jobs:
   test:
     name: Unit tests
-    runs-on: ubuntu-latest
+    # Core uses LibHeifSharp + native libheif. Run tests on Windows,
+    # matching the app's target platform and native runtime package.
+    runs-on: windows-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -43,14 +45,15 @@ jobs:
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
-      # Тесты гоняются на Linux: libheif здесь нативная, EXIF-парсер,
-      # планирование путей, логгер — вся логика без WPF.
       - name: Build & run tests
-        run: >
-          mkdir -p test-results &&
-          dotnet test src/Heic2Jpg.Core.Tests/Heic2Jpg.Core.Tests.csproj
-          -c ${{ env.CONFIGURATION }}
-          --logger "trx;LogFileName=test-results.trx" --results-directory test-results
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path test-results | Out-Null
+          dotnet test src/Heic2Jpg.Core.Tests/Heic2Jpg.Core.Tests.csproj `
+            -c ${{ env.CONFIGURATION }} `
+            --logger "trx;LogFileName=test-results.trx" `
+            --results-directory test-results
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Upload test results
         if: always()
