@@ -16,9 +16,9 @@
 Name "${APP_NAME} ${APP_VERSION}"
 OutFile "..\work\Heic2Jpg-Setup.exe"
 Unicode true
-InstallDir "$LOCALAPPDATA\Programs\Heic2Jpg"
-InstallDirRegKey HKCU "${UNINST_KEY}" "InstallLocation"
-RequestExecutionLevel user
+InstallDir "$PROGRAMFILES64\Heic2Jpg"
+InstallDirRegKey HKLM "${UNINST_KEY}" "InstallLocation"
+RequestExecutionLevel admin
 
 ; ---- лог установки: собственный макрос, дописывает строки в install.log ----
 Var LogFailed
@@ -39,8 +39,8 @@ Var LogFailed
 !define MUI_ABORTWARNING
 !define MUI_ICON   "..\src\Heic2Jpg.App\app.ico"
 !define MUI_UNICON "..\src\Heic2Jpg.App\app.ico"
-!define MUI_FINISHPAGE_RUN "$INSTDIR\${APP_EXE}"
-!define MUI_FINISHPAGE_RUN_TEXT "$(LaunchApp)"
+!define MUI_FINISHPAGE_TITLE "$(FinishTitle)"
+!define MUI_FINISHPAGE_TEXT "$(FinishText)"
 
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
@@ -52,10 +52,14 @@ Var LogFailed
 !insertmacro MUI_LANGUAGE "Russian"
 !insertmacro MUI_LANGUAGE "English"
 
-LangString LaunchApp ${LANG_RUSSIAN} "Запустить приложение"
-LangString LaunchApp ${LANG_ENGLISH} "Launch application"
-LangString InstallDirNotWritable ${LANG_RUSSIAN} "В выбранную папку нельзя записать файлы:$\r$\n$INSTDIR$\r$\nВыберите папку, доступную для записи, например папку в профиле пользователя."
-LangString InstallDirNotWritable ${LANG_ENGLISH} "The selected folder is not writable:$\r$\n$INSTDIR$\r$\nChoose a folder you can write to, such as one in your user profile."
+LangString FinishTitle ${LANG_RUSSIAN} "Установка завершена"
+LangString FinishTitle ${LANG_ENGLISH} "Installation complete"
+LangString FinishText ${LANG_RUSSIAN} "Приложение установлено. Запустите его через ярлык в меню «Пуск» или на Рабочем столе."
+LangString FinishText ${LANG_ENGLISH} "The app is installed. Launch it from the Start menu or Desktop shortcut."
+LangString InstallDirNotWritable ${LANG_RUSSIAN} "Не удалось записать файлы в папку:$\r$\n$INSTDIR$\r$\nВыберите другую папку или запустите установщик с правами администратора."
+LangString InstallDirNotWritable ${LANG_ENGLISH} "Could not write files to:$\r$\n$INSTDIR$\r$\nChoose another folder or run the installer as administrator."
+LangString UninstallFailed ${LANG_RUSSIAN} "Не удалось удалить все файлы из:$\r$\n$INSTDIR$\r$\nЗакройте приложение и повторите удаление."
+LangString UninstallFailed ${LANG_ENGLISH} "Could not remove all files from:$\r$\n$INSTDIR$\r$\nClose the app and try uninstalling again."
 
 Function .onVerifyInstDir
   ClearErrors
@@ -73,8 +77,12 @@ FunctionEnd
 
 ; ---- секция установки ----
 Section "Install"
+  SetShellVarContext all
   SetOutPath "$INSTDIR"
   StrCpy $LogFailed ""
+  DeleteRegKey HKCU "${UNINST_KEY}"
+  DeleteRegKey HKCU "Software\Classes\SystemFileAssociations\.heic\shell\ConvertToJpg"
+  DeleteRegKey HKCU "Software\Classes\SystemFileAssociations\.heif\shell\ConvertToJpg"
 
   ${LogText} "=== HEIC2JPG Converter ${APP_VERSION} setup ==="
   ${LogText} "Date: ${__DATE__} ${__TIME__}"
@@ -107,24 +115,24 @@ Section "Install"
   ${LogText} "Desktop shortcut created"
 
   ; — пункт контекстного меню «Преобразовать в JPG» (.heic/.heif) —
-  WriteRegStr HKCU "Software\Classes\SystemFileAssociations\.heic\shell\ConvertToJpg" "" "Преобразовать в JPG"
-  WriteRegStr HKCU "Software\Classes\SystemFileAssociations\.heic\shell\ConvertToJpg" "Icon" '"$INSTDIR\${APP_EXE}"'
-  WriteRegStr HKCU "Software\Classes\SystemFileAssociations\.heic\shell\ConvertToJpg\command" "" '"$INSTDIR\${APP_EXE}" --convert "%1"'
-  WriteRegStr HKCU "Software\Classes\SystemFileAssociations\.heif\shell\ConvertToJpg" "" "Преобразовать в JPG"
-  WriteRegStr HKCU "Software\Classes\SystemFileAssociations\.heif\shell\ConvertToJpg" "Icon" '"$INSTDIR\${APP_EXE}"'
-  WriteRegStr HKCU "Software\Classes\SystemFileAssociations\.heif\shell\ConvertToJpg\command" "" '"$INSTDIR\${APP_EXE}" --convert "%1"'
+  WriteRegStr HKLM "Software\Classes\SystemFileAssociations\.heic\shell\ConvertToJpg" "" "Преобразовать в JPG"
+  WriteRegStr HKLM "Software\Classes\SystemFileAssociations\.heic\shell\ConvertToJpg" "Icon" '"$INSTDIR\${APP_EXE}"'
+  WriteRegStr HKLM "Software\Classes\SystemFileAssociations\.heic\shell\ConvertToJpg\command" "" '"$INSTDIR\${APP_EXE}" --convert "%1"'
+  WriteRegStr HKLM "Software\Classes\SystemFileAssociations\.heif\shell\ConvertToJpg" "" "Преобразовать в JPG"
+  WriteRegStr HKLM "Software\Classes\SystemFileAssociations\.heif\shell\ConvertToJpg" "Icon" '"$INSTDIR\${APP_EXE}"'
+  WriteRegStr HKLM "Software\Classes\SystemFileAssociations\.heif\shell\ConvertToJpg\command" "" '"$INSTDIR\${APP_EXE}" --convert "%1"'
   ${LogText} "Explorer context menu registered"
 
   ; — деинсталлятор и запись «Программы и компоненты» —
   WriteUninstaller "$INSTDIR\Uninstall.exe"
-  WriteRegStr HKCU "${UNINST_KEY}" "DisplayName"     "${APP_NAME}"
-  WriteRegStr HKCU "${UNINST_KEY}" "DisplayVersion"  "${APP_VERSION}"
-  WriteRegStr HKCU "${UNINST_KEY}" "Publisher"       "${APP_PUBLISHER}"
-  WriteRegStr HKCU "${UNINST_KEY}" "InstallLocation" "$INSTDIR"
-  WriteRegStr HKCU "${UNINST_KEY}" "DisplayIcon"     "$INSTDIR\${APP_EXE}"
-  WriteRegStr HKCU "${UNINST_KEY}" "UninstallString" "$INSTDIR\Uninstall.exe"
-  WriteRegDWORD HKCU "${UNINST_KEY}" "NoModify" 1
-  WriteRegDWORD HKCU "${UNINST_KEY}" "NoRepair" 1
+  WriteRegStr HKLM "${UNINST_KEY}" "DisplayName"     "${APP_NAME}"
+  WriteRegStr HKLM "${UNINST_KEY}" "DisplayVersion"  "${APP_VERSION}"
+  WriteRegStr HKLM "${UNINST_KEY}" "Publisher"       "${APP_PUBLISHER}"
+  WriteRegStr HKLM "${UNINST_KEY}" "InstallLocation" "$INSTDIR"
+  WriteRegStr HKLM "${UNINST_KEY}" "DisplayIcon"     "$INSTDIR\${APP_EXE}"
+  WriteRegStr HKLM "${UNINST_KEY}" "UninstallString" "$INSTDIR\Uninstall.exe"
+  WriteRegDWORD HKLM "${UNINST_KEY}" "NoModify" 1
+  WriteRegDWORD HKLM "${UNINST_KEY}" "NoRepair" 1
 
   ${If} $LogFailed == "1"
     ${LogText} "WARN: some log lines could not be written"
@@ -134,6 +142,7 @@ SectionEnd
 
 ; ---- деинсталляция ----
 Section "Uninstall"
+  SetShellVarContext all
   ; остановить приложение, если запущено
   nsExec::Exec 'taskkill /IM "${APP_EXE}" /F'
   Pop $0
@@ -142,6 +151,8 @@ Section "Uninstall"
   Delete "$SMPROGRAMS\HEIC2JPG Converter\HEIC2JPG Converter.lnk"
   RMDir  "$SMPROGRAMS\HEIC2JPG Converter"
 
+  DeleteRegKey HKLM "Software\Classes\SystemFileAssociations\.heic\shell\ConvertToJpg"
+  DeleteRegKey HKLM "Software\Classes\SystemFileAssociations\.heif\shell\ConvertToJpg"
   DeleteRegKey HKCU "Software\Classes\SystemFileAssociations\.heic\shell\ConvertToJpg"
   DeleteRegKey HKCU "Software\Classes\SystemFileAssociations\.heif\shell\ConvertToJpg"
 
@@ -150,6 +161,19 @@ Section "Uninstall"
   Delete "$INSTDIR\install.log"
   Delete "$INSTDIR\error.log"
   Delete "$INSTDIR\Uninstall.exe"
-  RMDir  "$INSTDIR"
+  IfFileExists "$INSTDIR\${APP_EXE}" uninstall_files_remain
+  IfFileExists "$INSTDIR\app.manifest" uninstall_files_remain
+  IfFileExists "$INSTDIR\install.log" uninstall_files_remain
+  IfFileExists "$INSTDIR\error.log" uninstall_files_remain
+  RMDir "$INSTDIR"
+  Delete "$LOCALAPPDATA\HEIC2JPG\error.log"
+  RMDir "$LOCALAPPDATA\HEIC2JPG"
+  DeleteRegKey HKLM "${UNINST_KEY}"
   DeleteRegKey HKCU "${UNINST_KEY}"
+  Goto uninstall_done
+
+uninstall_files_remain:
+  MessageBox MB_OK|MB_ICONSTOP "$(UninstallFailed)"
+  Abort
+uninstall_done:
 SectionEnd

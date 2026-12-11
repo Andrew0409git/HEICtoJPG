@@ -15,17 +15,17 @@ A **HEIC/HEIF → JPG** photo converter for Windows 10/11. A light Fluent-style 
 - **Originals are moved to the Recycle Bin** (recoverable after a successful conversion).
 - **The ✕ button minimizes to the tray** — the conversion keeps running.
 - **"Convert to JPG" entry in File Explorer's right-click menu** for `.heic`/`.heif` files — silent conversion, no window.
-- **Error log `error.log`** is created in the installation folder: application errors and per-file conversion errors land there.
-- Installs **without administrator rights** (into your user profile), with a custom install location.
+- **Error log `error.log`** is created in `%LOCALAPPDATA%\HEIC2JPG`, including application and conversion errors.
+- Installs to `C:\Program Files\Heic2Jpg` and requests administrator permission; the location can be changed.
 
 ## Installation
 
 1. Download `Heic2Jpg-Setup.exe` from the [Releases](../../releases) page.
-2. Run the installer. On the second page you can **change the installation folder** (default: `C:\Users\<name>\AppData\Local\Programs\Heic2Jpg`). The folder must be writable; if it is not, the installer explains why and lets you choose another location.
+2. Run the installer and approve the administrator prompt. On the second page you can **change the installation folder** (default: `C:\Program Files\Heic2Jpg`).
 3. Shortcuts are created on the **Desktop** and in the **Start menu** automatically.
-4. Press "Run" at the end — or use the shortcut later.
+4. After setup, launch the app from the Start menu or Desktop shortcut. This starts it without elevation, which is needed for dragging files from Explorer.
 
-The installer writes its own `install.log` into the installation folder: if something goes wrong, the reason is there.
+The installer writes `install.log` into the installation folder; the app log is `%LOCALAPPDATA%\HEIC2JPG\error.log`.
 
 > Portable version: `Heic2Jpg-portable.zip` — just unpack and run `Heic2Jpg.exe`, no installation (the Explorer context-menu entry is not registered).
 
@@ -45,7 +45,7 @@ The installer writes its own `install.log` into the installation folder: if some
 | File | Location | What it records |
 | --- | --- | --- |
 | `install.log` | install folder | installer steps and errors |
-| `error.log` | install folder | application errors and every conversion (date, file, reason) |
+| `error.log` | `%LOCALAPPDATA%\HEIC2JPG` | application errors and every conversion (date, file, reason) |
 
 If a single file fails to convert, it is marked "Error" in the list while the full reason (with stack trace) goes to `error.log`. The remaining files are still processed.
 

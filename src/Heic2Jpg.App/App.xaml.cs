@@ -13,7 +13,11 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
-        // Глобальные обработчики ошиб: всё падает в error.log рядом с exe.
+        Logger.LogDirectoryOverride = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "HEIC2JPG");
+
+        // Глобальные обработчики ошибок: всё падает в error.log в профиле пользователя.
         DispatcherUnhandledException += App_DispatcherUnhandledException;
         AppDomain.CurrentDomain.UnhandledException += CurrentDomain_UnhandledException;
         System.Threading.Tasks.TaskScheduler.UnobservedTaskException +=
