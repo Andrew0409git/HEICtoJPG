@@ -57,7 +57,7 @@ If a single file fails to convert, it is marked "Error" in the list while the fu
 Nothing to install on your computer: GitHub sets up .NET 10 and NSIS itself.
 
 1. After changing files, open the repository in **GitHub Desktop**, type a short summary in the "Summary" field, press **"Commit to main"**, then **"Push origin"**.
-2. Open the repository on the website → the **Actions** tab: you can watch the tests (24) and the build run. A green check means success; a red X means open that run to see which step failed.
+2. Open the repository on the website → the **Actions** tab: you can watch the tests (25) and the build run. A green check means success; a red X means open that run to see which step failed.
 3. The files are under **Actions → latest successful run → Artifacts**: `Heic2Jpg-Setup` (installer) and `Heic2Jpg-portable` (zip), each downloadable with the arrow button.
 
 > Action artifacts expire in 90 days and require a GitHub login to download. For permanent public links, publish a release (below).
@@ -107,7 +107,7 @@ The `scripts/build_windows.ps1` script is intended for Windows. GitHub Actions b
 - C# / .NET 10, WPF (Windows Presentation Foundation)
 - [LibHeifSharp](https://github.com/libheif/LibHeifSharp) + libheif 1.20 — HEIC/HEIF decoding
 - NSIS (Modern UI 2) — installer
-- xUnit — 24 unit tests (EXIF parser, path planning, logger, pixel-level decode checks)
+- xUnit — 25 unit tests (EXIF parser, path planning, logger, pixel-level decode checks)
 
 ## License
 
