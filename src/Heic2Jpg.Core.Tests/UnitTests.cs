@@ -245,6 +245,42 @@ public class ConversionEngineTests
             Directory.Delete(dir, recursive: true);
         }
     }
+    [Fact]
+    public void ConvertOneHonorsCancellationAndKeepsSource()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "h2j_tests", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        string src = Path.Combine(dir, "cancel.heic");
+        File.Copy(Path.Combine(Fixtures, "quad_noexif.heic"), src);
+        bool recycleCalled = false;
+
+        try
+        {
+            using var cts = new System.Threading.CancellationTokenSource();
+            var conv = new HeicConverter(new ConversionOptions { Quality = 90, DeleteSource = true });
+            var item = new ConversionItem(src, HeicConverter.BuildTargetPath(src, "JPG"),
+                new FileInfo(src).Length);
+            NativeRecycleBin.RecycleImpl = _ => recycleCalled = true;
+            HeicConverter.JpegEncodeImpl = (stream, w, h, rgb, q) =>
+            {
+                stream.Write(new byte[] { 0xFF, 0xD8, 0xFF });
+                cts.Cancel();
+                return true;
+            };
+
+            Assert.Throws<System.OperationCanceledException>(() => conv.ConvertOne(item, cts.Token));
+            Assert.True(File.Exists(src), "Исходник должен остаться на месте");
+            Assert.False(File.Exists(Path.Combine(dir, "JPG", "cancel.jpg")), "Отменённый JPG не должен попасть в результат");
+            Assert.False(recycleCalled, "Исходник нельзя отправлять в Корзину после отмены");
+        }
+        finally
+        {
+            NativeRecycleBin.RecycleImpl = null;
+            HeicConverter.JpegEncodeImpl = null!;
+            Directory.Delete(dir, recursive: true);
+        }
+    }
+
 }
 
 public class LoggerTests
