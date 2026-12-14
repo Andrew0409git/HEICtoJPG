@@ -217,6 +217,41 @@ public class ConversionEngineTests
     }
 
     [Fact]
+    public void ConvertOneDoesNotOverwriteExistingJpg()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "h2j_tests", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        string src = Path.Combine(dir, "photo.heic");
+        File.Copy(Path.Combine(Fixtures, "quad_noexif.heic"), src);
+        string outputDir = Path.Combine(dir, "JPG");
+        Directory.CreateDirectory(outputDir);
+        string existing = Path.Combine(outputDir, "photo.jpg");
+        byte[] originalBytes = { 1, 2, 3, 4 };
+        File.WriteAllBytes(existing, originalBytes);
+
+        try
+        {
+            var conv = new HeicConverter(new ConversionOptions { Quality = 90 });
+            var item = new ConversionItem(src, HeicConverter.BuildTargetPath(src, "JPG"),
+                new FileInfo(src).Length);
+            HeicConverter.JpegEncodeImpl = (stream, w, h, rgb, q) =>
+            {
+                stream.Write(new byte[] { 0xFF, 0xD8, 0xFF, 0xD9 });
+                return true;
+            };
+            conv.ConvertOne(item, default);
+
+            Assert.Equal(originalBytes, File.ReadAllBytes(existing));
+            Assert.True(File.Exists(Path.Combine(outputDir, "photo (1).jpg")));
+        }
+        finally
+        {
+            HeicConverter.JpegEncodeImpl = null!;
+            Directory.Delete(dir, recursive: true);
+        }
+    }
+
+    [Fact]
     public void ConvertOneDeletesSourceWhenOptionSet()
     {
         string dir = Path.Combine(Path.GetTempPath(), "h2j_tests", Guid.NewGuid().ToString("N"));
