@@ -30,9 +30,6 @@ public partial class App : Application
         if (parser.Mode == LaunchMode.SilentConvert && parser.FileList.Count > 0)
         {
             Logger.LogStartup("silent --convert");
-            ContextMenuRegistration.Register(Environment.ProcessPath
-                ?? Environment.GetCommandLineArgs()[0]);
-
             // Проводник при ПКМ по нескольким файлам запускает по процессу на файл —
             // сериализуем, чтобы не спорили за одни и те же подпапки JPG.
             using var convertMutex = new Mutex(initiallyOwned: false, ConvertMutexName);
@@ -68,8 +65,6 @@ public partial class App : Application
 
         // 3) Первый экземпляр: окно + трей + ПКМ-кнопка.
         Logger.LogStartup("ui");
-        ContextMenuRegistration.Register(Environment.ProcessPath
-            ?? Environment.GetCommandLineArgs()[0]);
         var window = new MainWindow();
         MainWindow = window;
         TrayIcon.Create(window); // создаём трей сразу; сбой не критичен
