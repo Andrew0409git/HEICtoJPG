@@ -144,9 +144,11 @@ public sealed class HeicConverter
         var sw = System.Diagnostics.Stopwatch.StartNew();
         try
         {
+            ct.ThrowIfCancellationRequested();
             Directory.CreateDirectory(dir);
 
             var (w, h, rgb) = Decode(source, ct);
+            ct.ThrowIfCancellationRequested();
 
             // Пишем во временный файл, затем атомарно перемещаем его.
             // Существующие JPG не перезаписываем: при конфликте добавляем суффикс.
@@ -158,6 +160,8 @@ public sealed class HeicConverter
                 {
                     JpegEncodeImpl(fs, w, h, rgb, _options.Quality);
                 }
+                // Do not publish a converted file after cancellation.
+                ct.ThrowIfCancellationRequested();
 
                 string baseName = Path.GetFileNameWithoutExtension(requestedTarget);
                 string extension = Path.GetExtension(requestedTarget);
@@ -184,6 +188,8 @@ public sealed class HeicConverter
 
             if (_options.DeleteSource)
             {
+                // Keep the original if cancellation arrives after the JPG was committed.
+                ct.ThrowIfCancellationRequested();
                 NativeRecycleBin.SendToRecycleBin(source);
             }
             Logger.Info($"OK: \"{source}\" -> \"{target}\" ({w}x{h}, {rgb.Length / 1024} КБ вход, {sw.ElapsedMilliseconds} мс)");
