@@ -83,7 +83,7 @@ public sealed class HeicConverter
     public static bool IsSupported(string path) =>
         SourceExtensions.Contains(Path.GetExtension(path).ToLowerInvariant());
 
-    /// <summary>Целевой путь: подпапка JPG рядом с исходником; конфликты — перезапись.</summary>
+    /// <summary>Целевой путь: подпапка JPG рядом с исходником; конфликты разрешаются суффиксом.</summary>
     public static string BuildTargetPath(string sourcePath, string subfolderName)
     {
         string dir = Path.GetDirectoryName(Path.GetFullPath(sourcePath))!;
@@ -150,18 +150,36 @@ public sealed class HeicConverter
             var (w, h, rgb) = Decode(source, ct);
             ct.ThrowIfCancellationRequested();
 
-            // Атомарная запись: временный файл + rename, чтобы не оставаться с битым JPG
-            // при сбое в середине записи (аналогично безопасному сохранению WPF).
-            string tmp = target + ".tmp";
+            // Пишем во временный файл, затем атомарно перемещаем его.
+            // Существующие JPG не перезаписываем: при конфликте добавляем суффикс.
+            string requestedTarget = target;
+            string tmp = requestedTarget + "." + Guid.NewGuid().ToString("N") + ".tmp";
             try
             {
-                using (var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None))
+                using (var fs = new FileStream(tmp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
                 {
                     JpegEncodeImpl(fs, w, h, rgb, _options.Quality);
                 }
-                // Cancellation must not commit a partial batch item or remove its source.
+                // Do not publish a converted file after cancellation.
                 ct.ThrowIfCancellationRequested();
-                File.Move(tmp, target, overwrite: true);
+
+                string baseName = Path.GetFileNameWithoutExtension(requestedTarget);
+                string extension = Path.GetExtension(requestedTarget);
+                for (int suffix = 0; ; suffix++)
+                {
+                    target = suffix == 0
+                        ? requestedTarget
+                        : Path.Combine(dir, $"{baseName} ({suffix}){extension}");
+                    try
+                    {
+                        File.Move(tmp, target);
+                        break;
+                    }
+                    catch (IOException) when (File.Exists(target))
+                    {
+                        // Файл уже существует (в том числе если другой процесс успел первым).
+                    }
+                }
             }
             finally
             {

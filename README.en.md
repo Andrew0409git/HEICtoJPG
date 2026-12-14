@@ -11,7 +11,7 @@ A **HEIC/HEIF → JPG** photo converter for Windows 10/11. A light Fluent-style 
 
 - **Drag & drop or the "Choose files" button** — add multiple files in one batch.
 - **JPEG quality 90**, EXIF orientation is automatically baked into the pixels, extra metadata (EXIF/GPS) is stripped.
-- **Output goes to a `JPG` subfolder** next to the source files. Name conflicts are overwritten.
+- **Output goes to a `JPG` subfolder** next to the source files. If a name already exists, a numbered suffix such as `(1)` or `(2)` is added. Existing JPG files are never overwritten.
 - **Originals are moved to the Recycle Bin** (recoverable after a successful conversion).
 - **Russian and English interface** — choose the language in the app window.
 - **The ✕ button minimizes to the tray** — the conversion keeps running.
@@ -57,7 +57,7 @@ If a single file fails to convert, it is marked "Error" in the list while the fu
 Nothing to install on your computer: GitHub sets up .NET 10 and NSIS itself.
 
 1. After changing files, open the repository in **GitHub Desktop**, type a short summary in the "Summary" field, press **"Commit to main"**, then **"Push origin"**.
-2. Open the repository on the website → the **Actions** tab: you can watch the tests (24) and the build run. A green check means success; a red X means open that run to see which step failed.
+2. Open the repository on the website → the **Actions** tab: you can watch the tests (25) and the build run. A green check means success; a red X means open that run to see which step failed.
 3. The files are under **Actions → latest successful run → Artifacts**: `Heic2Jpg-Setup` (installer) and `Heic2Jpg-portable` (zip), each downloadable with the arrow button.
 
 > Action artifacts expire in 90 days and require a GitHub login to download. For permanent public links, publish a release (below).
@@ -69,21 +69,21 @@ To make the app appear under **Releases** with direct public links:
 **Option 1 — right on the GitHub website (easiest):**
 
 1. Open the **Actions** tab → pick **Build** in the left list → click the **Run workflow** button on the right.
-2. Enter a version number in the field, e.g. `v1.0.0`, make sure the `main` branch is selected, and click the green **Run workflow** button.
-3. Actions builds the installer and **creates the Release** `v1.0.0` automatically with `Heic2Jpg-Setup.exe` and `Heic2Jpg-portable.zip` — see the **Releases** section of the repository. Build progress is visible in the Actions tab.
+2. Enter a version number in the field, e.g. `v1.2.0`, make sure the `main` branch is selected, and click the green **Run workflow** button.
+3. Actions builds the installer and **creates the Release** `v1.2.0` automatically with `Heic2Jpg-Setup.exe` and `Heic2Jpg-portable.zip` — see the **Releases** section of the repository. Build progress is visible in the Actions tab.
 4. Public link to share: `https://github.com/Andrew0409git/HEICtoJPG/releases`
 
-Bump the version each time: v1.1.0, v1.2.0… If a release with that number already exists, its files are simply updated.
+Bump the version each time: v1.2.0, v1.3.0… If a release with that number already exists, its files are simply updated.
 
 **Option 2 — via the terminal (for those who prefer it):**
 
 1. Open a terminal (PowerShell) in the repository folder and run:
    ```powershell
-   git tag v1.1.0
-   git push origin v1.1.0
+   git tag v1.2.0
+   git push origin v1.2.0
    ```
    (In GitHub Desktop: **Repository → Open in Command Prompt**, then the same two commands.)
-2. Actions builds the installer and **creates the Release** `v1.1.0` automatically with `Heic2Jpg-Setup.exe` and `Heic2Jpg-portable.zip`.
+2. Actions builds the installer and **creates the Release** `v1.2.0` automatically with `Heic2Jpg-Setup.exe` and `Heic2Jpg-portable.zip`.
 
 ### Local build on Windows (optional)
 
@@ -107,7 +107,7 @@ The `scripts/build_windows.ps1` script is intended for Windows. GitHub Actions b
 - C# / .NET 10, WPF (Windows Presentation Foundation)
 - [LibHeifSharp](https://github.com/libheif/LibHeifSharp) + libheif 1.20 — HEIC/HEIF decoding
 - NSIS (Modern UI 2) — installer
-- xUnit — 24 unit tests (EXIF parser, path planning, logger, pixel-level decode checks)
+- xUnit — 25 unit tests (EXIF parser, path planning, logger, pixel-level decode checks)
 
 ## License
 
