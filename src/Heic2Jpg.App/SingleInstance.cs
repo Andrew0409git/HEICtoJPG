@@ -87,8 +87,7 @@ public static class SingleInstance
                         if (line.Length > 0) lines.Add(line);
                     }
                 }
-                if (lines.Count > 0)
-                    DeliverToUi(lines);
+                DeliverToUi(lines);
             }
             catch
             {
