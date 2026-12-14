@@ -11,7 +11,7 @@ A **HEIC/HEIF → JPG** photo converter for Windows 10/11. A light Fluent-style 
 
 - **Drag & drop or the "Choose files" button** — add multiple files in one batch.
 - **JPEG quality 90**, EXIF orientation is automatically baked into the pixels, extra metadata (EXIF/GPS) is stripped.
-- **Output goes to a `JPG` subfolder** next to the source files. Name conflicts are overwritten.
+- **Output goes to a `JPG` subfolder** next to the source files. If a name already exists, a numbered suffix such as `(1)` or `(2)` is added. Existing JPG files are never overwritten.
 - **Originals are moved to the Recycle Bin** (recoverable after a successful conversion).
 - **Russian and English interface** — choose the language in the app window.
 - **The ✕ button minimizes to the tray** — the conversion keeps running.
