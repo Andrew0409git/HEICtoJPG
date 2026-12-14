@@ -14,6 +14,19 @@ public static class TrayIcon
     private static TaskbarIcon? _icon;
     private static bool _balloonShown;
     private static bool _available;
+    private static string _language = "ru";
+
+    private static string T(string ru, string en) => _language == "en" ? en : ru;
+
+    public static void SetLanguage(string language)
+    {
+        _language = language == "en" ? "en" : "ru";
+        if (_icon != null && Application.Current?.MainWindow is Window window)
+        {
+            _icon.ToolTipText = T("HEIC → JPG — конвертер", "HEIC → JPG converter");
+            _icon.ContextMenu = BuildMenu(window);
+        }
+    }
 
     /// <summary>true — иконка трея создана, окно можно прятать.</summary>
     public static bool Available => _available;
@@ -28,7 +41,7 @@ public static class TrayIcon
                 new Uri("pack://application:,,,/app.ico", UriKind.RelativeOrAbsolute));
             _icon = new TaskbarIcon
             {
-                ToolTipText = "HEIC → JPG — конвертер",
+                ToolTipText = T("HEIC → JPG — конвертер", "HEIC → JPG converter"),
                 IconSource = iconSource,
                 ContextMenu = BuildMenu(window),
             };
@@ -52,7 +65,7 @@ public static class TrayIcon
         try
         {
             _icon!.ShowBalloonTip("HEIC → JPG",
-                "Приложение свернуто в область уведомлений. Двойной клик по иконке — открыть.",
+                T("Приложение свернуто в область уведомлений. Двойной клик по иконке — открыть.", "The app is minimized to the notification area. Double-click the icon to open it."),
                 BalloonIcon.Info);
         }
         catch { /* балун не критичен */ }
@@ -61,9 +74,9 @@ public static class TrayIcon
     private static System.Windows.Controls.ContextMenu BuildMenu(Window window)
     {
         var menu = new System.Windows.Controls.ContextMenu();
-        var open = new System.Windows.Controls.MenuItem { Header = "Открыть" };
+        var open = new System.Windows.Controls.MenuItem { Header = T("Открыть", "Open") };
         open.Click += (_, _) => ShowWindow(window);
-        var exit = new System.Windows.Controls.MenuItem { Header = "Выход" };
+        var exit = new System.Windows.Controls.MenuItem { Header = T("Выход", "Exit") };
         exit.Click += (_, _) =>
         {
             if (window is MainWindow mw && mw.IsBusy)
