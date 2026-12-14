@@ -82,7 +82,7 @@ public static class TrayIcon
             if (window is MainWindow mw && mw.IsBusy)
             {
                 var answer = MessageBox.Show(
-                    T("Идёт преобразование. Если выйти сейчас, оставшиеся файлы не будут обработаны.\nВсё равно выйти?",
+                    T(T("Идёт преобразование. Если выйти сейчас, оставшиеся файлы не будут обработаны.\nВсё равно выйти?", "A conversion is in progress. The remaining files will not be processed if you exit now.\nExit anyway?"),
                       "Conversion is in progress. The remaining files will not be processed if you exit now.\nExit anyway?"),
                     "HEIC → JPG", MessageBoxButton.YesNo, MessageBoxImage.Question);
                 if (answer != MessageBoxResult.Yes) return;
