@@ -89,6 +89,7 @@ public partial class MainWindow : Window
     private void ApplyLanguage(string language)
     {
         _language = language;
+        TrayIcon.SetLanguage(language);
         LanguageLabel.Text = T("Язык", "Language");
         SubtitleText.Text = T("Перетащите файлы сюда или выберите вручную. Результат: подпапка JPG рядом с файлами.", "Drop files here or select them manually. Output: a JPG subfolder next to the originals.");
         DropTitleText.Text = T("Перетащите HEIC-файлы сюда", "Drop HEIC files here");
