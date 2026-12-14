@@ -61,7 +61,7 @@ public static class NativeRecycleBin
             fFlags = (ushort)(FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_SILENT | FOF_NOERRORUI),
         };
         int rc = SHFileOperation(ref op);
-        if (rc != 0)
-            throw new IOException($"Не удалось удалить в Корзину (код {rc}): {path}");
+        if (rc != 0 || op.fAnyOperationsAborted != 0)
+            throw new IOException($"Не удалось переместить файл в Корзину (код {rc}, отменено: {op.fAnyOperationsAborted != 0}): {path}");
     }
 }
