@@ -306,6 +306,7 @@ public class ConversionEngineTests
             Assert.Throws<System.OperationCanceledException>(() => conv.ConvertOne(item, cts.Token));
             Assert.True(File.Exists(src), "Исходник должен остаться на месте");
             Assert.False(File.Exists(Path.Combine(dir, "JPG", "cancel.jpg")), "Отменённый JPG не должен попасть в результат");
+            Assert.Empty(Directory.GetFiles(Path.Combine(dir, "JPG")));
             Assert.False(recycleCalled, "Исходник нельзя отправлять в Корзину после отмены");
         }
         finally
