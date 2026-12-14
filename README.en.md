@@ -21,7 +21,7 @@ A **HEIC/HEIF → JPG** photo converter for Windows 10/11. A light Fluent-style 
 ## Installation
 
 1. Download `Heic2Jpg-Setup.exe` from the [Releases](../../releases) page.
-2. Run the installer and approve the administrator prompt. On the second page you can **change the installation folder** (default: `C:\Program Files\Heic2Jpg`).
+2. Run the installer and approve the administrator prompt. On the first screen you can **change the installation folder** (default: `C:\Program Files\Heic2Jpg`).
 3. Shortcuts are created on the **Desktop** and in the **Start menu** automatically.
 4. After setup, launch the app from the Start menu or Desktop shortcut. This starts it without elevation, which is needed for dragging files from Explorer.
 
@@ -95,7 +95,7 @@ To build the exe yourself, without GitHub:
    ```
 3. The script runs the tests and produces the installer and the portable zip in `download\Heic2Jpg`.
 
-> `scripts/build_all.sh` is the same pipeline for Linux/macOS (cross-compilation). Both scripts are path-relative and work from any checkout folder.
+The `scripts/build_windows.ps1` script is intended for Windows. GitHub Actions builds and tests the project on a Windows runner.
 
 ## Uninstalling
 
