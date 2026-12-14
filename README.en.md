@@ -13,7 +13,8 @@ A **HEIC/HEIF → JPG** photo converter for Windows 10/11. A light Fluent-style 
 - **JPEG quality 90**, EXIF orientation is automatically baked into the pixels, extra metadata (EXIF/GPS) is stripped.
 - **Output goes to a `JPG` subfolder** next to the source files. Name conflicts are overwritten.
 - **Originals are moved to the Recycle Bin** (recoverable after a successful conversion).
-- **Russian and English interface** — choose the language in the app window.\n- **The ✕ button minimizes to the tray** — the conversion keeps running.
+- **Russian and English interface** — choose the language in the app window.
+- **The ✕ button minimizes to the tray** — the conversion keeps running.
 - **"Convert to JPG" entry in File Explorer's right-click menu** for `.heic`/`.heif` files — silent conversion, no window.
 - **Error log `error.log`** is created in `%LOCALAPPDATA%\HEIC2JPG`, including application and conversion errors.
 - Installs to `C:\Program Files\Heic2Jpg` and requests administrator permission; the location can be changed.
