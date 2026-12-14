@@ -271,7 +271,7 @@ public partial class MainWindow : Window
             foreach (var row in pending.Where(r => r.Status == ItemStatus.Waiting || r.Status == ItemStatus.InProgress))
             {
                 row.Status = ItemStatus.Cancelled;
-                row.StatusText = "Отменено";
+                row.StatusText = T("Отменено", "Cancelled");
             }
         }
         finally
