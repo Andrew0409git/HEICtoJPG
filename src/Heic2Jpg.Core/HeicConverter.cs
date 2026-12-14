@@ -144,9 +144,11 @@ public sealed class HeicConverter
         var sw = System.Diagnostics.Stopwatch.StartNew();
         try
         {
+            ct.ThrowIfCancellationRequested();
             Directory.CreateDirectory(dir);
 
             var (w, h, rgb) = Decode(source, ct);
+            ct.ThrowIfCancellationRequested();
 
             // Атомарная запись: временный файл + rename, чтобы не оставаться с битым JPG
             // при сбое в середине записи (аналогично безопасному сохранению WPF).
@@ -157,6 +159,8 @@ public sealed class HeicConverter
                 {
                     JpegEncodeImpl(fs, w, h, rgb, _options.Quality);
                 }
+                // Cancellation must not commit a partial batch item or remove its source.
+                ct.ThrowIfCancellationRequested();
                 File.Move(tmp, target, overwrite: true);
             }
             finally
@@ -166,6 +170,8 @@ public sealed class HeicConverter
 
             if (_options.DeleteSource)
             {
+                // Keep the original if cancellation arrives after the JPG was committed.
+                ct.ThrowIfCancellationRequested();
                 NativeRecycleBin.SendToRecycleBin(source);
             }
             Logger.Info($"OK: \"{source}\" -> \"{target}\" ({w}x{h}, {rgb.Length / 1024} КБ вход, {sw.ElapsedMilliseconds} мс)");
